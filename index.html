@@ -69,14 +69,17 @@ a{color:var(--link);font-weight:800}
 const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
 const D=(id,t='Open Drive link')=>L(`https://drive.google.com/file/d/${id}/view?usp=sharing`,t);
 const S=(c,t='Open Shopee link')=>L('https://ph.shp.ee/'+c,t);
+const links=(...a)=>a.join('<br>');
+const two=(a,b)=>links(S(a,'Shopee link A'),S(b,'Shopee link B'));
 const data=[
-['Martikol','#b3262e',['Extension Tower yung nakatayong extension na madaming saksakan','Compression packing cubes','Kahit wag mong sundin, masurprise naman ako']],
-['Rewsna Ruoy','#1f7a6d',['Storage organizer na pwede pang kitchen, living room, or outdoor area. Something that can holds tall items or small appliances like rice cooker, electric kettle, etc.','Something na may gulong na makakatulong sa pagtransfer ng mga gamit. Can be something to use when lifting heavy things upstairs.','link: '+D('1puCkBGAGbSBQg8JfmI0qE2vkKF-sbB6u')]],
-['Bubbles','#2c6db5',['BOW K520 Series Ergonomic keyboard RGB Backlight Rechargeable Three-mode Wired Bluetooth Wireless Keyboard with numeric keypad - CREAM w/ RGB Backlight',S('hWVXyLhe')]],
-['PalaCanton','#d9822b',['Gift Certificate sa SM worth 800 pesos','Gift Certificate sa SM','Sertipiko ng regalo sa SM na nagkakahalaga ng walong daang piso']],
-['Black orbit','#4b4e5c',['Silk Bedding Set - Black / Dark Gray / Any neutral colors - For single size (Duvet - 150cmx200cm) - add bedsheet / pillowcase if di umabot ng 800 hahaha','Sweatshirt - Black - Large',[S('qZaNV7hD','Shopee link A'),S('f84og9gT','Shopee link B'),S('AKrANAwh','Shopee link C')].join('<br>')]],
-['Rene: Bituin ng Mindanao','#7a4bab',['Cast Alloy Silver (Check the link)','Cash. De joke.<br>Since 600+ lang yung 1st wishlist. Eto nalang yung second wishlist: '+S('smx4tki8?fromSource=copy_link&smtt=0.0.9'),S('bNjTDFP1')]],
-['Pass auf deine Gesundheit auf','#2e8b4f',['Color Green: '+D('1oGeMwIdeUxB-QBQ09TnomssqUidXRlHd')+' Willing to add','DAMIT Choices: Please follow Penshopee / Regatta '+D('1sL739tScrxP81LAzct_ORHQ9SA_GjAJy'),D('1VHx28TOdCdwUex1GtpsCMtBMyMxdCpPj')]]
+['kulotubolbol','#b3262e',['Extension Tower yung nakatayong extension na madaming saksakan','yung magugulat ako']],
+['Oyiku','#1f7a6d',['3 in 1 Silk Bedding Set - Black / Dark Gray / Any neutral colors - For single size (Duvet - 150cmx200cm) - add bedsheet / pillowcase if di umabot ng 800 hahaha','Sweatshirt - Black - Large',links(S('QDxb7iF8','Shopee link A'),S('sfgDwTJv','Shopee link B'),S('euiFiaEN','Shopee link C'))]],
+['MICROSOFT OUTLOOK','#2c6db5',['Color Green: '+D('1oGeMwIdeUxB-QBQ09TnomssqUidXRlHd'),'Polo Shirt: '+D('1VHx28TOdCdwUex1GtpsCMtBMyMxdCpPj'),'Shirt: '+D('1sL739tScrxP81LAzct_ORHQ9SA_GjAJy')]],
+['Hulaan mo kung sino ako','#7a4bab',['Cast Alloy Silver (Check the link)','Cash. De joke hahaha.<br>Since 600+ lang yung 1st wishlist ko.<br>Eto nalang second wish ko '+S('mjbhjkhv?fromSource=copy_link&smtt=0.0.9'),two('Se5HshqX','mjbhjkhv?fromSource=copy_link&smtt=0.0.9')]],
+['Burger 🍔','#d9822b',['Cream Wired (RGB Backlight)','Spongebob Stuff Toy/s',S('hWVXyLhe')]],
+['Esmi','#c2477a',['Aveeno bar soap sa SNR - 4 po','Mga ingredients ng pork sinigang at pang ginisang togue']],
+['Kowabana','#2e8b4f',['Kitchen organizer','Climbing trolley',two('M5doHe1N','76HdZkNp')]],
+['Send Nudels','#4b4e5c',['GC sa SM worth 800 pesos','GC sa SM worth 800 pesos','GC sa SM worth 800 pesos']]
 ];
 const $=id=>document.getElementById(id);
 const seen=new Set();let cur=0;
