@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wishlist Reveal</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef5f0;--ink:#12372a;--card:#fff;--link:#a51f2b}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0f2a20;--ink:#f3f7f4;--card:#183b2e;--link:#ffd166}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 'Baloo 2',system-ui,sans-serif;text-align:center}
+main{max-width:920px;margin:auto;padding:32px 16px}
+h1{font-size:clamp(2.2rem,7vw,3.6rem);line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+.pill{background:var(--card);color:var(--ink);border:2px solid var(--ink);border-radius:99px;padding:6px 18px;margin:4px}
+#grid{display:flex;flex-wrap:wrap;justify-content:center;gap:28px 20px;margin-top:32px}
+.gift{width:180px;background:none;border:0;color:var(--ink);padding:0}
+.box{display:block;position:relative;height:130px;margin:22px 10px 10px;background:var(--c);border-radius:6px}
+.box::before{content:"";position:absolute;left:-8px;right:-8px;top:-10px;height:30px;background:var(--c);filter:brightness(1.2);border-radius:5px;transition:transform .25s}
+.box::after{content:"";position:absolute;left:calc(50% - 10px);width:20px;top:-10px;bottom:0;background:#ffe3a3}
+.gift:hover .box::before{transform:translateY(-10px) rotate(-4deg)}
+.open .box{opacity:.55}
+.open .box::before{transform:translateY(-16px) rotate(-8deg)}
+.gift b{display:block;font-size:1.1rem;line-height:1.25}
+dialog{width:min(560px,94vw);max-height:88vh;border:0;border-top:14px solid var(--c);border-radius:16px;padding:24px;background:var(--card);color:var(--ink)}
+dialog[open]{animation:pop .3s ease-out}
+dialog::backdrop{background:#000a}
+@keyframes pop{from{transform:scale(.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+h2{margin:0 0 12px;font-size:1.8rem;line-height:1.2}
+ol{text-align:left;padding-left:24px;overflow-wrap:anywhere}
+li{margin-bottom:12px}
+a{color:var(--link);font-weight:800}
+#chat{margin-top:48px;background:var(--card);border-radius:16px;padding:20px;text-align:left}
+#chat h2{text-align:center}
+#msgs{height:320px;overflow-y:auto;overflow-wrap:anywhere;white-space:pre-wrap}
+#msgs p{margin:0 0 10px}
+#msgs small{opacity:.7;margin-left:8px}
+#chat input,#chat textarea{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:8px 12px;margin-top:8px}
+#status{margin:8px 0;min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+<h1>Wishlist Reveal</h1>
+<p id="count" aria-live="polite"></p>
+<button class="pill" id="random">Pick a random gift</button>
+<button class="pill" id="reset">Wrap them all again</button>
+<div id="grid"></div>
+<section id="chat">
+<h2>Remarks</h2>
+<div id="msgs" role="log"></div>
+<input id="who" maxlength="40" placeholder="Your name" aria-label="Your name">
+<textarea id="text" maxlength="500" rows="2" placeholder="Write a remark" aria-label="Your remark"></textarea>
+<p id="status" aria-live="polite"></p>
+<button class="pill" id="send">Post remark</button>
+</section>
+</main>
+<dialog id="dlg" aria-labelledby="name">
+<h2 id="name"></h2>
+<ol id="list"></ol>
+<button class="pill" id="prev">Previous</button>
+<button class="pill" id="next">Next</button>
+<button class="pill" id="close">Close</button>
+</dialog>
+<script>
+const L=(u,t)=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
+const D=(id,t='Open Drive link')=>L(`https://drive.google.com/file/d/${id}/view?usp=sharing`,t);
+const S=(c,t='Open Shopee link')=>L('https://ph.shp.ee/'+c,t);
+const data=[
+['Martikol','#b3262e',['Extension Tower yung nakatayong extension na madaming saksakan','Compression packing cubes','Kahit wag mong sundin, masurprise naman ako']],
+['Rewsna Ruoy','#1f7a6d',['Storage organizer na pwede pang kitchen, living room, or outdoor area. Something that can holds tall items or small appliances like rice cooker, electric kettle, etc.','Something na may gulong na makakatulong sa pagtransfer ng mga gamit. Can be something to use when lifting heavy things upstairs.','link: '+D('1puCkBGAGbSBQg8JfmI0qE2vkKF-sbB6u')]],
+['Bubbles','#2c6db5',['BOW K520 Series Ergonomic keyboard RGB Backlight Rechargeable Three-mode Wired Bluetooth Wireless Keyboard with numeric keypad - CREAM w/ RGB Backlight',S('hWVXyLhe')]],
+['PalaCanton','#d9822b',['Gift Certificate sa SM worth 800 pesos','Gift Certificate sa SM','Sertipiko ng regalo sa SM na nagkakahalaga ng walong daang piso']],
+['Black orbit','#4b4e5c',['Silk Bedding Set - Black / Dark Gray / Any neutral colors - For single size (Duvet - 150cmx200cm) - add bedsheet / pillowcase if di umabot ng 800 hahaha','Sweatshirt - Black - Large',[S('qZaNV7hD','Shopee link A'),S('f84og9gT','Shopee link B'),S('AKrANAwh','Shopee link C')].join('<br>')]],
+['Rene: Bituin ng Mindanao','#7a4bab',['Cast Alloy Silver (Check the link)','Cash. De joke.<br>Since 600+ lang yung 1st wishlist. Eto nalang yung second wishlist: '+S('smx4tki8?fromSource=copy_link&smtt=0.0.9'),S('bNjTDFP1')]],
+['Pass auf deine Gesundheit auf','#2e8b4f',['Color Green: '+D('1oGeMwIdeUxB-QBQ09TnomssqUidXRlHd')+' Willing to add','Choices: Please follow '+D('1sL739tScrxP81LAzct_ORHQ9SA_GjAJy'),D('1VHx28TOdCdwUex1GtpsCMtBMyMxdCpPj')]]
+];
+const $=id=>document.getElementById(id);
+const seen=new Set();let cur=0;
+const gifts=data.map(([name,c],i)=>{
+  const b=document.createElement('button');
+  b.className='gift';b.style.setProperty('--c',c);
+  b.innerHTML=`<span class="box"></span><b>${name}</b>`;
+  b.onclick=()=>show(i);
+  $('grid').append(b);return b;
+});
+function update(){
+  gifts.forEach((g,i)=>g.classList.toggle('open',seen.has(i)));
+  $('count').textContent=seen.size?`${seen.size} of ${data.length} opened`:'Tap a gift to reveal the wishlist.';
+}
+function show(i){
+  cur=(i+data.length)%data.length;
+  const [name,c,items]=data[cur];
+  $('name').textContent=name;
+  $('dlg').style.setProperty('--c',c);
+  $('list').innerHTML=items.map(t=>`<li>${t}</li>`).join('');
+  seen.add(cur);update();
+  if(!$('dlg').open)$('dlg').showModal();
+}
+$('prev').onclick=()=>show(cur-1);
+$('next').onclick=()=>show(cur+1);
+$('close').onclick=()=>$('dlg').close();
+$('reset').onclick=()=>{seen.clear();update()};
+$('random').onclick=()=>{
+  const left=data.map((_,i)=>i).filter(i=>!seen.has(i));
+  show(left.length?left[Math.floor(Math.random()*left.length)]:Math.floor(Math.random()*data.length));
+};
+$('dlg').onkeydown=e=>{
+  if(e.key==='ArrowLeft')show(cur-1);
+  if(e.key==='ArrowRight')show(cur+1);
+};
+update();
+
+// Paste your Supabase details here
+const SUPABASE_URL='https://rvbsrjouwajpsfjqapaa.supabase.co';  
+const SUPABASE_KEY='sb_publishable_0O4ek905nboF8PxYRsh3EA_BrHQGdjN';  // sb_publishable_... (never the secret key)
+const api=SUPABASE_URL+'/rest/v1/remarks';
+let last='';
+const say=t=>$('status').textContent=t;
+async function load(){
+  try{
+    const r=await fetch(api+'?select=name,message,created_at&order=created_at.desc&limit=200',{headers:{apikey:SUPABASE_KEY}});
+    if(!r.ok)throw 0;
+    const rows=(await r.json()).reverse(),sig=JSON.stringify(rows);
+    if(sig===last)return;
+    const box=$('msgs'),bottom=!last||box.scrollHeight-box.scrollTop-box.clientHeight<40;
+    last=sig;
+    box.replaceChildren(...rows.map(m=>{
+      const p=document.createElement('p'),n=document.createElement('b'),t=document.createElement('small');
+      n.textContent=m.name;
+      t.textContent=new Date(m.created_at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+      p.append(n,t,'\n'+m.message);return p;
+    }));
+    if(bottom)box.scrollTop=box.scrollHeight;
+  }catch{say('Couldn’t load remarks. Check your connection or setup.')}
+}
+$('send').onclick=async()=>{
+  const name=$('who').value.trim(),message=$('text').value.trim();
+  if(!name)return say('Enter your name first.');
+  if(!message)return say('Write a remark first.');
+  $('send').disabled=true;
+  try{
+    const r=await fetch(api,{method:'POST',headers:{apikey:SUPABASE_KEY,'Content-Type':'application/json'},body:JSON.stringify({name,message})});
+    if(!r.ok)throw 0;
+    $('text').value='';say('');
+    try{localStorage.setItem('who',name)}catch{}
+    await load();$('msgs').scrollTop=$('msgs').scrollHeight;
+  }catch{say('Your remark wasn’t posted. Please try again.')}
+  $('send').disabled=false;
+};
+try{$('who').value=localStorage.getItem('who')||''}catch{}
+if(SUPABASE_URL&&SUPABASE_KEY){load();setInterval(()=>{if(!document.hidden)load()},5000)}
+else{$('send').disabled=true;say('Chat isn’t connected yet.')}
+</script>
+</body>
+</html>
